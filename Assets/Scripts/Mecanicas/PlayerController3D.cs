@@ -9,6 +9,10 @@ public class PlayerController3D : MonoBehaviour
     [Header("Identificacao do Jogador")]
     public PlayerIndex playerIndex = PlayerIndex.Player1;
 
+    [Header("Animacao")]
+    [Tooltip("Se vazio, tenta buscar automaticamente no próprio GameObject ou nos filhos.")]
+    [SerializeField] private Animator animator;
+
     [Header("Configuracoes de Movimento")]
     public float moveSpeed = 8f;
     public float crouchSpeed = 4f;
@@ -53,11 +57,20 @@ public class PlayerController3D : MonoBehaviour
     private static readonly Quaternion rightFacing = Quaternion.Euler(0f, 90f, 0f);
     private static readonly Quaternion leftFacing = Quaternion.Euler(0f, -90f, 0f);
 
+    private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
+    private static readonly int JumpHash = Animator.StringToHash("Jump");
+
     void Start()
     {
         selfTransform = transform;
         rb = GetComponent<Rigidbody>();
         capsuleCollider = GetComponent<CapsuleCollider>();
+
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
 
         if (capsuleCollider != null)
         {
@@ -99,6 +112,7 @@ public class PlayerController3D : MonoBehaviour
         if (isStunned)
         {
             StopWalkSound();
+            UpdateAnimator(0f);
             return;
         }
 
@@ -131,6 +145,7 @@ public class PlayerController3D : MonoBehaviour
             horizontalInput = 0f;
             isBlockedByCamera = false;
             StopWalkSound();
+            UpdateAnimator(0f);
 
             if (isCrouching)
             {
@@ -144,7 +159,19 @@ public class PlayerController3D : MonoBehaviour
             targetYRotation = horizontalInput > 0f ? 90f : -90f;
         }
 
+        float currentSpeed = isCrouching ? crouchSpeed : moveSpeed;
+        float effectiveSpeed = isBlockedByCamera ? 0f : Mathf.Abs(horizontalInput) * currentSpeed;
+
+        UpdateAnimator(effectiveSpeed);
         UpdateWalkSound();
+    }
+
+    private void UpdateAnimator(float currentHorizontalSpeed)
+    {
+        if (animator == null) return;
+
+        animator.SetFloat(SpeedHash, currentHorizontalSpeed);
+        animator.SetBool(IsGroundedHash, isGrounded || isAttachedToWall);
     }
 
     private void UpdateWalkSound()
@@ -182,6 +209,13 @@ public class PlayerController3D : MonoBehaviour
 
         SetAttachedToWall(false);
         isGrounded = false;
+
+        if (animator != null)
+        {
+            animator.ResetTrigger(JumpHash);
+            animator.SetTrigger(JumpHash);
+            animator.SetBool(IsGroundedHash, false);
+        }
 
         if (rb != null)
         {
