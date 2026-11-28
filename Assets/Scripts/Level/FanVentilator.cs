@@ -8,7 +8,7 @@ public class FanVentilator : MonoBehaviour
     public bool alwaysOn = false;           // Se verdadeiro, o vento fica ligado o todo o tempo
     public float activeDuration = 2.0f;     // Tempo ligado ao ser ativado pelo botão (2 segundos)
     public float windForce = 20f;           // Força para lançar o inimigo para fora
-    public AudioSource windAudioSource;     // Som do vento soprando
+    public AudioSource windAudioSource;     // Som contínuo do vento soprando
 
     [Header("Rotacao da Helice")]
     public Transform propellerMesh;         // Objeto visual da hélice que vai rodar (se vazio, usa este objeto)
@@ -38,9 +38,13 @@ public class FanVentilator : MonoBehaviour
         }
 
         isActive = alwaysOn;
-        if (alwaysOn && windAudioSource != null && !windAudioSource.isPlaying)
+        if (alwaysOn)
         {
-            windAudioSource.Play();
+            AudioManager.instancia?.TocarVentiladorLigando();
+            if (windAudioSource != null && !windAudioSource.isPlaying)
+            {
+                windAudioSource.Play();
+            }
         }
     }
 
@@ -80,6 +84,8 @@ public class FanVentilator : MonoBehaviour
     {
         isActive = true;
         if (windTriggerCollider != null) windTriggerCollider.enabled = true;
+
+        AudioManager.instancia?.TocarVentiladorLigando();
         if (windAudioSource != null && !windAudioSource.isPlaying) windAudioSource.Play();
 
         if (activeDuration > 0f)

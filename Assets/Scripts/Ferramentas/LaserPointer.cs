@@ -24,7 +24,7 @@ public class LaserPointer : BaseTool
 
     private KeyCode keyLeft, keyRight, keyUp, keyDown;
 
-    private static readonly RaycastHit[] raycastHitBuffer = new RaycastHit[1];
+    // Buffer apenas para inimigos (o laser agora usa o Raycast padrão que pega o mais próximo)
     private static readonly Collider[] enemyOverlapBuffer = new Collider[12];
 
     void Awake()
@@ -124,13 +124,12 @@ public class LaserPointer : BaseTool
         Vector3 startPos = origin.position;
         Vector3 endPos = startPos + aimDirection * maxDistance;
 
-        int hitCount = Physics.RaycastNonAlloc(startPos, aimDirection, raycastHitBuffer, maxDistance, hitLayers, QueryTriggerInteraction.Collide);
-        if (hitCount > 0)
+        // Trocado de RaycastNonAlloc para Raycast padrao, garantindo que bata no objeto MAIS PROXIMO primeiro
+        if (Physics.Raycast(startPos, aimDirection, out RaycastHit hit, maxDistance, hitLayers, QueryTriggerInteraction.Collide))
         {
-            RaycastHit hit = raycastHitBuffer[0];
             endPos = hit.point;
-
             Collider hitCol = hit.collider;
+
             if (hitCol != null)
             {
                 if (hitCol.TryGetComponent(out LaserButton laserBtn))

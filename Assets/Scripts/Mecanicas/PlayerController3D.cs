@@ -336,6 +336,8 @@ public class PlayerController3D : MonoBehaviour
 
     public void EquipToolPrefab(GameObject newToolPrefab)
     {
+        if (newToolPrefab == null || toolHoldPoint == null) return;
+
         if (currentTool != null)
         {
             Destroy(currentTool.gameObject);
@@ -345,6 +347,8 @@ public class PlayerController3D : MonoBehaviour
         GameObject toolObj = Instantiate(newToolPrefab, toolHoldPoint.position, toolHoldPoint.rotation, toolHoldPoint);
         currentTool = toolObj.GetComponent<BaseTool>();
         currentLaserTool = currentTool as LaserPointer;
+
+        AudioManager.instancia?.TocarPegarFerramenta();
 
         if (ScoreManager.Instance != null)
         {

@@ -118,6 +118,7 @@ public class ColorPuzzleManager : MonoBehaviour
         }
 
         puzzleSolved = true;
+        AudioManager.instancia?.TocarPuzzleResolvido();
 
         if (targetDoor != null)
         {

@@ -25,17 +25,29 @@ public class ColorButtonController : MonoBehaviour
     void Start()
     {
         if (buttonRenderer == null)
+        {
             buttonRenderer = GetComponentInChildren<Renderer>();
+        }
 
         if (buttonRenderer != null)
+        {
             buttonMaterial = buttonRenderer.material;
+        }
 
-        if (simboloTexto == null) CriarSimbolo();
+        if (simboloTexto == null)
+        {
+            CriarSimbolo();
+        }
+
         Configuracoes.Mudou += AtualizarSimbolo;
         AtualizarSimbolo();
+        SetColor(corAtual);
     }
 
-    void OnDestroy() { Configuracoes.Mudou -= AtualizarSimbolo; }
+    void OnDestroy()
+    {
+        Configuracoes.Mudou -= AtualizarSimbolo;
+    }
 
     // Cria um texto 3D na frente do botao (lado da camera) do tamanho do botao
     void CriarSimbolo()
@@ -84,6 +96,11 @@ public class ColorButtonController : MonoBehaviour
         corAtual = colorOption;
         AtualizarSimbolo();
 
+        if (buttonMaterial == null && buttonRenderer != null)
+        {
+            buttonMaterial = buttonRenderer.material;
+        }
+
         if (buttonMaterial == null) return;
 
         switch (colorOption)
@@ -109,7 +126,6 @@ public class ColorButtonController : MonoBehaviour
     // Método chamado pelo seu LaserPointer enquanto o raio estiver colidindo
     public void ActivateByLaser()
     {
-        // Verifica se já passou o tempo necessário desde a última troca de cor
         if (Time.time - lastColorChangeTime >= colorChangeCooldown)
         {
             lastColorChangeTime = Time.time;
