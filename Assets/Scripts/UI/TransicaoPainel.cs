@@ -3,6 +3,9 @@ using UnityEngine;
 
 // Animação de entrada dos painéis: fade + deslize (ou "pulo" de escala no popup e no pause).
 // Funciona com o jogo pausado (tempo não escalado).
+// Painéis de tela cheia (deslize): o fundo do painel aparece na hora e só o conteúdo (alvo)
+// faz o fade. Antes o painel inteiro começava transparente e, como o painel anterior some
+// na hora, a tela piscava mostrando o fundo da câmera.
 public class TransicaoPainel : MonoBehaviour
 {
     public RectTransform alvo;
@@ -17,8 +20,15 @@ public class TransicaoPainel : MonoBehaviour
     {
         if (grupo == null)
         {
-            grupo = GetComponent<CanvasGroup>();
-            if (grupo == null) grupo = gameObject.AddComponent<CanvasGroup>();
+            // deslize com alvo filho: o fade vai só no conteúdo, o fundo fica opaco
+            var dono = !pulo && alvo != null && alvo != transform ? alvo.gameObject : gameObject;
+            grupo = dono.GetComponent<CanvasGroup>();
+            if (grupo == null) grupo = dono.AddComponent<CanvasGroup>();
+            if (dono != gameObject)
+            {
+                var raiz = GetComponent<CanvasGroup>();
+                if (raiz != null) raiz.alpha = 1f; // pode ter ficado transparente da versão anterior
+            }
         }
         grupo.DOKill();
         grupo.alpha = 0f;
