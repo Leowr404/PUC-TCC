@@ -2503,6 +2503,14 @@ PrefabInstance:
       value: 256
       objectReference: {fileID: 0}
     - target: {fileID: 8343818152122505581, guid: 68e15456df9667443a3820382646bf1d, type: 3}
+      propertyPath: moveSpeed
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8343818152122505581, guid: 68e15456df9667443a3820382646bf1d, type: 3}
+      propertyPath: crouchSpeed
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8343818152122505581, guid: 68e15456df9667443a3820382646bf1d, type: 3}
       propertyPath: crouchHeightRatio
       value: 0.2
       objectReference: {fileID: 0}
@@ -5609,7 +5617,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4144976698096858697, guid: 1a03c5abc4f16ef4390e08fd515abd19, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.4
+      value: -1.3
       objectReference: {fileID: 0}
     - target: {fileID: 4144976698096858697, guid: 1a03c5abc4f16ef4390e08fd515abd19, type: 3}
       propertyPath: m_LocalPosition.z
@@ -5646,6 +5654,14 @@ PrefabInstance:
     - target: {fileID: 7543873805718973826, guid: 1a03c5abc4f16ef4390e08fd515abd19, type: 3}
       propertyPath: crouchKey
       value: 306
+      objectReference: {fileID: 0}
+    - target: {fileID: 7543873805718973826, guid: 1a03c5abc4f16ef4390e08fd515abd19, type: 3}
+      propertyPath: moveSpeed
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7543873805718973826, guid: 1a03c5abc4f16ef4390e08fd515abd19, type: 3}
+      propertyPath: crouchSpeed
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 7543873805718973826, guid: 1a03c5abc4f16ef4390e08fd515abd19, type: 3}
       propertyPath: crouchHeightRatio

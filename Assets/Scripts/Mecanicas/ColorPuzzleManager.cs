@@ -17,16 +17,30 @@ public class ColorPuzzleManager : MonoBehaviour
     private bool isShowingSequence = false;
     private bool puzzleSolved = false;
     private bool hasStartedPuzzle = false;
+    private bool sequenceReady = false;
     private bool hasLaserBeenPressed = false;
 
     private static readonly WaitForSeconds sequenceDisplayWait = new WaitForSeconds(2f);
 
     void Start()
     {
-        for (int i = 0; i < playerSequence.Length; i++)
+        ResetPlayerSequence();
+        for (int i = 0; i < correctSequence.Length; i++)
+        {
+            correctSequence[i] = (ColorOption)99;
+        }
+    }
+
+    private void ResetPlayerSequence()
+    {
+        int count = Mathf.Min(3, wallButtons != null ? wallButtons.Length : 3);
+        for (int i = 0; i < 3; i++)
         {
             playerSequence[i] = ColorOption.White;
-            correctSequence[i] = (ColorOption)99;
+            if (i < count && wallButtons[i] != null)
+            {
+                wallButtons[i].SetColor(ColorOption.White);
+            }
         }
     }
 
@@ -35,9 +49,7 @@ public class ColorPuzzleManager : MonoBehaviour
     {
         hasLaserBeenPressed = true;
 
-        // Se o jogador já tinha montado a sequência certa antes de apertar o laser,
-        // reavalia a conclusão agora que o laser foi ativado
-        if (hasStartedPuzzle && !puzzleSolved)
+        if (hasStartedPuzzle && sequenceReady && !isShowingSequence && !puzzleSolved)
         {
             CheckCompletion();
         }
@@ -49,6 +61,8 @@ public class ColorPuzzleManager : MonoBehaviour
         if (isShowingSequence || puzzleSolved) return;
 
         hasStartedPuzzle = true;
+        sequenceReady = false;
+        ResetPlayerSequence();
         StartCoroutine(ShowSequenceRoutine());
     }
 
@@ -84,19 +98,21 @@ public class ColorPuzzleManager : MonoBehaviour
             }
         }
 
+        sequenceReady = true;
         isShowingSequence = false;
     }
 
     // Chamado quando o jogador interage/clica em um dos 3 botões da parede para mudar a cor dele
     public void CycleButtonColor(int buttonIndex)
     {
-        if (isShowingSequence || puzzleSolved) return;
+        if (isShowingSequence || puzzleSolved || !sequenceReady) return;
         if (buttonIndex < 0 || buttonIndex >= 3) return;
+        if (wallButtons == null || buttonIndex >= wallButtons.Length) return;
 
         int nextColorIndex = ((int)playerSequence[buttonIndex] + 1) % 5;
         playerSequence[buttonIndex] = (ColorOption)nextColorIndex;
 
-        if (wallButtons != null && buttonIndex < wallButtons.Length && wallButtons[buttonIndex] != null)
+        if (wallButtons[buttonIndex] != null)
         {
             wallButtons[buttonIndex].SetColor(playerSequence[buttonIndex]);
         }
@@ -106,8 +122,7 @@ public class ColorPuzzleManager : MonoBehaviour
 
     void CheckCompletion()
     {
-        // Só permite abrir a porta se o puzzle tiver sido iniciado E o laser tiver sido apertado ao menos 1 vez
-        if (!hasStartedPuzzle || !hasLaserBeenPressed) return;
+        if (!hasStartedPuzzle || !sequenceReady || !hasLaserBeenPressed) return;
 
         for (int i = 0; i < 3; i++)
         {

@@ -20,7 +20,7 @@ public class PlayerController3D : MonoBehaviour
 
     [Header("Configuracoes de Agachar")]
     [Range(0.2f, 0.9f)]
-    public float crouchHeightRatio = 0.5f;
+    public float crouchHeightRatio = 0.65f;
     public bool isCrouching = false;
 
     [Header("Ajuste de Gravidade")]
@@ -50,6 +50,7 @@ public class PlayerController3D : MonoBehaviour
 
     private float originalColliderHeight;
     private Vector3 originalColliderCenter;
+    private float originalColliderBottom;
 
     private float targetYRotation = 90f;
     private KeyCode kLeft, kRight, kJump, kInteract, kCrouch;
@@ -60,6 +61,7 @@ public class PlayerController3D : MonoBehaviour
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
     private static readonly int JumpHash = Animator.StringToHash("Jump");
+    private static readonly int IsCrouchingHash = Animator.StringToHash("IsCrouching");
 
     void Start()
     {
@@ -76,6 +78,7 @@ public class PlayerController3D : MonoBehaviour
         {
             originalColliderHeight = capsuleCollider.height;
             originalColliderCenter = capsuleCollider.center;
+            originalColliderBottom = originalColliderCenter.y - (originalColliderHeight * 0.5f);
         }
 
         SetupKeyboardKeys();
@@ -172,6 +175,7 @@ public class PlayerController3D : MonoBehaviour
 
         animator.SetFloat(SpeedHash, currentHorizontalSpeed);
         animator.SetBool(IsGroundedHash, isGrounded || isAttachedToWall);
+        animator.SetBool(IsCrouchingHash, isCrouching);
     }
 
     private void UpdateWalkSound()
@@ -345,7 +349,15 @@ public class PlayerController3D : MonoBehaviour
 
         if (isCrouching)
         {
-            capsuleCollider.height = originalColliderHeight * crouchHeightRatio;
+            float newHeight = originalColliderHeight * crouchHeightRatio;
+            newHeight = Mathf.Max(newHeight, capsuleCollider.radius * 2f);
+
+            capsuleCollider.height = newHeight;
+            capsuleCollider.center = new Vector3(
+                originalColliderCenter.x,
+                originalColliderBottom + (newHeight * 0.5f),
+                originalColliderCenter.z
+            );
         }
         else
         {
